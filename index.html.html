@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькуляторы для офтальмолога</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f3f6f8;--surface:#fff;--ink:#14232b;--muted:#5a6b75;--accent:#0b6e8a;--on-accent:#fff;--line:#d5dee3;--res:#e4f0f4;--err:#b3261e;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f171b;--surface:#172228;--ink:#e6eef2;--muted:#93a5af;--accent:#5cc0dc;--on-accent:#08222b;--line:#2a3a42;--res:#1b2d35;--err:#f2958f}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:520px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:20px;font-weight:600;margin:0 0 16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.tabs button{font:inherit;font-weight:500;padding:11px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{display:block;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.f.wide{grid-column:1/-1}
+.f input,.f select{display:block;width:100%;margin-top:4px;font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.f input:focus,.f select:focus,.tabs button:focus-visible,.pm:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sg{position:relative;display:block}
+.sg input{padding-right:48px}
+.pm{position:absolute;right:4px;top:8px;bottom:4px;width:40px;font:inherit;font-size:18px;border:0;border-radius:8px;background:var(--res);color:var(--accent);cursor:pointer}
+.res{margin-top:4px;padding:14px 16px;background:var(--res);border-left:4px solid var(--accent);border-radius:10px;min-height:64px}
+.res .main{font-size:28px;font-weight:600;line-height:1.2}
+.res .sub{margin-top:6px;font-size:14px;color:var(--muted)}
+.res .hint{margin:0;color:var(--muted)}
+.res .err{margin:0;color:var(--err);font-weight:500}
+.res dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.res dt{color:var(--muted)}
+.res dd{margin:0;font-size:20px;font-weight:600;text-align:right}
+.note{margin:16px 0 0;font-size:13px;color:var(--muted)}
+.tabs button.wide{grid-column:1/-1}
+.dv{display:grid;grid-template-columns:minmax(84px,1.2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin-bottom:8px}
+.dv.sep{margin-top:16px}
+.dv label{font-size:13px;line-height:1.2;color:var(--muted)}
+.dv small{display:block;font-size:11px}
+.dv input{min-width:0;width:100%;font:inherit;font-size:16px;text-align:center;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 4px}
+.dv input.nm{font-size:14px;font-weight:500;padding:8px 4px}
+.dv input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.rt{width:100%;border-collapse:collapse;font-size:15px}
+.rt th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 0 6px}
+.rt th:nth-child(n+2),.rt td.v,.rt td.s{text-align:right}
+.rt td{padding:7px 0;border-top:1px solid var(--line);vertical-align:baseline}
+.rt td.v{font-size:20px;font-weight:600;padding-right:12px}
+.rt td.s{font-size:14px;color:var(--muted)}
+.rt small{display:block;font-size:11px;color:var(--muted)}
+.res .err{margin-top:8px}
+.res .sub+.sub{margin-top:2px}
+.clr{font:inherit;margin-top:12px;padding:10px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Калькуляторы для офтальмолога</h1>
+
+<div class="tabs" role="tablist">
+<button role="tab" class="wide" data-t="dv" aria-selected="true">Сравнение приборов</button>
+<button role="tab" data-t="cyl" aria-selected="false">Цилиндр</button>
+<button role="tab" data-t="se" aria-selected="false">Сф. эквивалент</button>
+<button role="tab" data-t="va" aria-selected="false">Острота зрения</button>
+<button role="tab" data-t="vx" aria-selected="false">Вертекс</button>
+</div>
+
+<section id="dv" class="panel card">
+<div class="dv"><span></span><input class="nm" id="dn1" placeholder="Прибор 1" aria-label="Название прибора 1"><input class="nm" id="dn2" placeholder="Прибор 2" aria-label="Название прибора 2"><input class="nm" id="dn3" placeholder="Прибор 3" aria-label="Название прибора 3"></div>
+<div id="dvrows"></div>
+<div class="res" id="dvr" aria-live="polite"></div>
+<p class="note">Вводите данные одного глаза за раз. Прибор с пустой колонкой в расчёте не участвует. Оси усредняются векторным методом (двойной угол), а не как обычные числа. Какие данные использовать, решает врач.</p>
+<button type="button" class="clr" id="dvclr">Очистить</button>
+</section>
+
+<section id="cyl" class="panel card" hidden>
+<div class="row">
+<label class="f">Сфера, D<span class="sg"><input id="cs" inputmode="decimal" autocomplete="off" placeholder="+1,50"><button type="button" class="pm" aria-label="Сменить знак">±</button></span></label>
+<label class="f">Цилиндр, D<span class="sg"><input id="cc" inputmode="decimal" autocomplete="off" placeholder="−2,00"><button type="button" class="pm" aria-label="Сменить знак">±</button></span></label>
+<label class="f wide">Ось, °<input id="ca" inputmode="numeric" autocomplete="off" placeholder="90"></label>
+</div>
+<div class="res" id="cylr" aria-live="polite"></div>
+<p class="note">Переводит запись из плюсового цилиндра в минусовой и наоборот.</p>
+</section>
+
+<section id="se" class="panel card" hidden>
+<div class="row">
+<label class="f">Сфера, D<span class="sg"><input id="ss" inputmode="decimal" autocomplete="off" placeholder="−3,00"><button type="button" class="pm" aria-label="Сменить знак">±</button></span></label>
+<label class="f">Цилиндр, D<span class="sg"><input id="sc" inputmode="decimal" autocomplete="off" placeholder="−1,50"><button type="button" class="pm" aria-label="Сменить знак">±</button></span></label>
+</div>
+<div class="res" id="ser" aria-live="polite"></div>
+<p class="note">Сферический эквивалент = сфера + цилиндр ÷ 2.</p>
+</section>
+
+<section id="va" class="panel card" hidden>
+<div class="row">
+<label class="f">Шкала<select id="vs"><option value="dec">Десятичная</option><option value="sn">Снеллен 20/…</option><option value="me">Метрическая 6/…</option><option value="lm">logMAR</option></select></label>
+<label class="f">Значение<input id="vv" inputmode="decimal" autocomplete="off" placeholder="0,5"></label>
+</div>
+<div class="res" id="var" aria-live="polite"></div>
+<p class="note">Значения расчётные. В таблицах строки округлены, например 0,3 соответствует 20/70.</p>
+</section>
+
+<section id="vx" class="panel card" hidden>
+<div class="row">
+<label class="f">Сфера, D<span class="sg"><input id="xs" inputmode="decimal" autocomplete="off" placeholder="−8,00"><button type="button" class="pm" aria-label="Сменить знак">±</button></span></label>
+<label class="f">Цилиндр, D<span class="sg"><input id="xc" inputmode="decimal" autocomplete="off" placeholder="−1,00"><button type="button" class="pm" aria-label="Сменить знак">±</button></span></label>
+<label class="f">Ось, °<input id="xa" inputmode="numeric" autocomplete="off" placeholder="180"></label>
+<label class="f">Расстояние, мм<input id="xd" inputmode="decimal" autocomplete="off" value="12"></label>
+<label class="f wide">Направление<select id="xr"><option value="cl">Очки → контактные линзы</option><option value="gl">Контактные линзы → очки</option></select></label>
+</div>
+<div class="res" id="xr2" aria-live="polite"></div>
+<p class="note">Пересчитывается каждый главный меридиан. Основной результат округлён до 0,25 D.</p>
+</section>
+
+<p class="note">Справочный инструмент. Перед клиническим решением проверяйте результат.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=s=>{const v=parseFloat(String(s).replace(',','.').replace(/[−–]/g,'-').replace(/\s/g,''));return isNaN(v)?null:v};
+const c2=(n,d=2)=>n.toFixed(d).replace('.',',');
+const fmt=n=>Math.abs(n)<0.005?'0,00':(n<0?'−':'+')+c2(Math.abs(n));
+const r25=x=>Math.round(x*4)/4;
+function show(o,v){
+  if(v===null){o.innerHTML='<p class="hint">Введите значения</p>';return}
+  if(typeof v==='string'){o.innerHTML='<p class="err">'+v+'</p>';return}
+  o.innerHTML=v.html||('<div class="main">'+v.main+'</div><div class="sub">'+v.sub+'</div>');
+}
+function calcCyl(){
+  const s=num($('cs').value),c=num($('cc').value),a=num($('ca').value),o=$('cylr');
+  if(s===null||c===null||a===null)return show(o,null);
+  if(a<0||a>180)return show(o,'Ось должна быть от 0 до 180°');
+  const na=Math.round(a<=90?a+90:a-90);
+  show(o,{main:fmt(s+c)+' '+fmt(-c)+' × '+na+'°',sub:'Было: '+fmt(s)+' '+fmt(c)+' × '+Math.round(a)+'°'});
+}
+function calcSE(){
+  const s=num($('ss').value),c=num($('sc').value),o=$('ser');
+  if(s===null||c===null)return show(o,null);
+  show(o,{main:fmt(s+c/2)+' D',sub:'Сфера '+fmt(s)+', цилиндр '+fmt(c)});
+}
+function calcVA(){
+  const v=num($('vv').value),k=$('vs').value,o=$('var');
+  if(v===null)return show(o,null);
+  let d;
+  if(k==='dec')d=v;else if(k==='sn')d=20/v;else if(k==='me')d=6/v;else d=Math.pow(10,-v);
+  if(!(d>0)||!isFinite(d))return show(o,'Введите значение больше нуля');
+  const l=-Math.log10(d),ls=Math.abs(l)<0.005?'0,00':(l<0?'−':'')+c2(Math.abs(l));
+  show(o,{html:'<dl><dt>Десятичная</dt><dd>'+c2(d)+'</dd><dt>Снеллен</dt><dd>20/'+Math.round(20/d)+'</dd><dt>Метрическая</dt><dd>6/'+Math.round(6/d*10)/10+'</dd><dt>logMAR</dt><dd>'+ls+'</dd></dl>'});
+}
+function calcVX(){
+  const s=num($('xs').value),c0=num($('xc').value),a=num($('xa').value),d=num($('xd').value),o=$('xr2');
+  if(s===null||d===null)return show(o,null);
+  if(d<=0||d>30)return show(o,'Расстояние укажите в миллиметрах, обычно 12');
+  const c=c0===null?0:c0,m=d/1000,toCL=$('xr').value==='cl';
+  const conv=F=>toCL?F/(1-m*F):F/(1+m*F);
+  const F1=s,F2=s+c;
+  if(1-m*F1<=0||1-m*F2<=0||1+m*F1<=0||1+m*F2<=0)return show(o,'Слишком большая сила линзы для расчёта');
+  const n1=conv(F1),n2=conv(F2),S=r25(n1),C=r25(n2)-r25(n1);
+  let main=fmt(S);
+  if(Math.abs(c)>=0.005){main+=' '+fmt(C);if(a!==null)main+=' × '+Math.round(a)+'°'}
+  let sub='Точно: '+fmt(n1)+(Math.abs(c)>=0.005?' '+fmt(n2-n1):'');
+  if(Math.max(Math.abs(F1),Math.abs(F2))<4)sub+='. При силе до ±4,00 D поправка обычно не нужна.';
+  show(o,{main:main,sub:sub});
+}
+const DV=[['kf','Плоский K, D','Flat K'],['af','Ось плоского, °','Flat Axis'],['ks','Крутой K, D','Steep K'],['as','Ось крутого, °','Steep Axis'],['al','Длина глаза, мм','Axial Length'],['acd','Оптическая ACD, мм','Optical ACD'],['lt','Толщина хрусталика, мм','Lens Thickness'],['wtw','WTW, мм','WTW']];
+const RG={kf:[30,60],ks:[30,60],af:[0,180],as:[0,180],al:[12,38],acd:[0,6],lt:[2,8],wtw:[8,14]};
+$('dvrows').innerHTML=DV.map((r,k)=>'<div class="dv'+(k===4?' sep':'')+'"><label for="d_'+r[0]+'1">'+r[1]+'<small>'+r[2]+'</small></label>'+[1,2,3].map(i=>'<input id="d_'+r[0]+i+'" inputmode="decimal" autocomplete="off" aria-label="'+r[2]+', прибор '+i+'">').join('')+'</div>').join('');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const rng=a=>Math.max.apply(null,a)-Math.min.apply(null,a);
+const adiff=(a,b)=>{const d=Math.abs(a-b)%180;return Math.min(d,180-d)};
+function calcDV(){
+  const o=$('dvr'),w=[],dash='—';
+  const dev=[1,2,3].map(i=>{const d={n:$('dn'+i).value.trim()||('Прибор '+i)};DV.forEach(r=>{d[r[0]]=num($('d_'+r[0]+i).value)});return d});
+  if(!dev.some(d=>DV.some(r=>d[r[0]]!==null)))return show(o,null);
+  dev.forEach(d=>DV.forEach(r=>{const v=d[r[0]],g=RG[r[0]];if(v!==null&&(v<g[0]||v>g[1])){const isK=['kf','ks','af','as'].indexOf(r[0])>=0;w.push(esc(d.n)+': «'+r[1]+'» вне диапазона Барретта ('+g[0]+'–'+g[1]+'), '+(isK?'прибор не учтён в K и осях':'значение не учтено'));if(isK)d.bad=true;else d[r[0]]=null}}));
+  const kd=[];
+  dev.forEach(d=>{
+    if(d.bad)return;
+    const has=d.kf!==null||d.ks!==null||d.as!==null||d.af!==null;
+    const ax=d.as!==null?d.as:(d.af!==null?(d.af<=90?d.af+90:d.af-90):null);
+    if(d.kf!==null&&d.ks!==null&&ax!==null){
+      if(d.ks<d.kf){w.push(esc(d.n)+': крутой K меньше плоского, прибор не учтён в K и осях');return}
+      if(d.as!==null&&d.af!==null&&Math.abs(adiff(d.as,d.af)-90)>2)w.push(esc(d.n)+': оси плоского и крутого меридианов не перпендикулярны');
+      const C=d.ks-d.kf,t=ax*Math.PI/90;
+      kd.push({n:d.n,km:(d.kf+d.ks)/2,C:C,ax:ax,kf:d.kf,ks:d.ks,x:C*Math.cos(t),y:C*Math.sin(t)});
+    }else if(has)w.push(esc(d.n)+': для кератометрии нужны плоский и крутой K и хотя бы одна ось');
+  });
+  const rows=[];
+  const pr=(l,v,s)=>rows.push('<tr><td>'+l+'</td><td class="v">'+v+'</td><td class="s">'+s+'</td></tr>');
+  const lab=k=>{const r=DV.filter(x=>x[0]===k)[0];return r[1]+'<small>'+r[2]+'</small>'};
+  let vd=0;
+  if(kd.length){
+    const km=mean(kd.map(d=>d.km)),x=mean(kd.map(d=>d.x)),y=mean(kd.map(d=>d.y)),C=Math.hypot(x,y),many=kd.length>1;
+    let th=null;if(C>=0.005){th=Math.atan2(y,x)*90/Math.PI;while(th<=0)th+=180;if(Math.round(th)===0)th=180}
+    let ad=0;
+    for(let i=0;i<kd.length;i++)for(let j=i+1;j<kd.length;j++){ad=Math.max(ad,adiff(kd[i].ax,kd[j].ax));vd=Math.max(vd,Math.hypot(kd[i].x-kd[j].x,kd[i].y-kd[j].y))}
+    const fa=th===null?null:(th<=90?th+90:th-90);
+    pr(lab('kf'),c2(km-C/2),many?c2(rng(kd.map(d=>d.kf)))+' D':dash);
+    pr(lab('af'),fa===null?dash:Math.round(fa),many?Math.round(ad)+'°':dash);
+    pr(lab('ks'),c2(km+C/2),many?c2(rng(kd.map(d=>d.ks)))+' D':dash);
+    pr(lab('as'),th===null?dash:Math.round(th),many?Math.round(ad)+'°':dash);
+  }else{['kf','af','ks','as'].forEach(k=>pr(lab(k),dash,dash))}
+  ['al','acd','lt','wtw'].forEach(k=>{const v=dev.map(d=>d[k]).filter(z=>z!==null);pr(lab(k),v.length?c2(mean(v)):dash,v.length>1?c2(rng(v))+' мм':dash)});
+  let h='<table class="rt"><thead><tr><th>Параметр</th><th>Среднее</th><th>Разброс</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+  h+='<div class="sub">Разброс: максимум минус минимум по введённым приборам. K и оси усредняются по приборам, где введены оба K и хотя бы одна ось.</div>';
+  if(kd.length>1)h+='<div class="sub">Расхождение по цилиндру (векторное): до '+c2(vd)+' D</div>';
+  kd.forEach(d=>{h+='<div class="sub">'+esc(d.n)+': средний K '+c2(d.km)+', цилиндр +'+c2(d.C)+' × '+Math.round(d.ax)+'°</div>'});
+  w.forEach(t=>{h+='<p class="err">'+t+'</p>'});
+  show(o,{html:h});
+}
+const all=()=>{calcDV();calcCyl();calcSE();calcVA();calcVX()};
+$('dvclr').addEventListener('click',()=>{DV.forEach(r=>[1,2,3].forEach(i=>{$('d_'+r[0]+i).value=''}));all()});
+document.querySelector('main').addEventListener('input',all);
+document.querySelector('main').addEventListener('change',all);
+document.querySelectorAll('.pm').forEach(b=>b.addEventListener('click',()=>{
+  const i=b.previousElementSibling;let v=i.value.trim().replace('−','-');
+  v=v.startsWith('-')?v.slice(1):'-'+v.replace(/^\+/,'');
+  i.value=v;i.focus();all();
+}));
+document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.t);
+}));
+all();
+</script>
+</body>
+</html>
